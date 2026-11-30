@@ -8,7 +8,7 @@
 ; ============================================================
 
 #define MyAppName "ScholarVPN"
-#define MyAppVersion "1.7.1"
+#define MyAppVersion "1.7.3"
 #define MyAppPublisher "ScholarVPN"
 #define MyAppExeName "ScholarVPN.exe"
 

@@ -365,7 +365,7 @@ class MainActivity : ComponentActivity() {
                 } catch (e: Exception) {
                     reloadServers()
                     pendingConnect = false
-                    svcMsg = "凭据已就绪，但拉取服务器列表失败：${e.message}"
+                    svcMsg = "拉取服务器列表失败：${ServiceClient.friendlyError(e)}"
                     svcState = store.loadServiceState()
                     return@launch
                 }
@@ -383,7 +383,7 @@ class MainActivity : ComponentActivity() {
                 }
             } catch (e: Exception) {
                 pendingConnect = false
-                svcMsg = "失败：${e.message}"
+                svcMsg = "失败：${ServiceClient.friendlyError(e)}"
             } finally {
                 svcBusy = false
             }

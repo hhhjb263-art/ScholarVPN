@@ -64,6 +64,9 @@ object ServiceClient {
         }
         if (c.status == "rejected") return Verdict(true, "该设备的服务申请已被拒绝，请联系服务方")
         if (c.status == "revoked") return Verdict(true, "该设备的授权已被服务方取消，请联系服务方")
+        // pending：已注册但未审批。隧道侧只放行 trial/approved，
+        // 这里必须提前拦住，否则用户会看到"已就绪"却在连接阶段被拒
+        if (c.status == "pending") return Verdict(true, "设备已登记，正在等待服务方审批，请联系管理员")
         if (c.limitKind == "days" || c.limitKind == "bytes") {
             if (c.remaining <= 0L) {
                 return Verdict(true, "已超出使用范围，请联系管理员")
@@ -124,6 +127,20 @@ object ServiceClient {
             throw ServiceException("网络错误：${e.message ?: e.javaClass.simpleName}")
         } finally {
             conn?.disconnect()
+        }
+    }
+
+    /** 把服务端返回码 / 网络异常翻译成用户能看懂的话，而不是只抛 "HTTP 403" */
+    fun friendlyError(e: Throwable): String {
+        val m = e.message ?: return "未知错误，请稍后重试"
+        return when {
+            m.contains("not approved") -> "设备已登记但尚未审批，请联系管理员放行"
+            m.contains("HTTP 403") -> "这台设备未被授权，请联系管理员在后台放行"
+            m.contains("HTTP 404") -> "服务端没有这台设备的记录，将自动重新登记"
+            m.contains("HTTP 429") -> "登记过于频繁，请稍后再试"
+            m.contains("HTTP 5") -> "服务端暂时异常，请稍后重试"
+            m.startsWith("网络错误") -> "连不上服务端，请检查网络后重试（${m.removePrefix("网络错误：")}）"
+            else -> m
         }
     }
 

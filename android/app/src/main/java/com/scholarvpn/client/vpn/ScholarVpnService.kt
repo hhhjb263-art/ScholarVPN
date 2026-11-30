@@ -43,6 +43,9 @@ class ScholarVpnService : VpnService() {
         private const val NOTIFICATION_ID = 1
         private const val RECONNECT_BASE_MS = 1_000L
         private const val RECONNECT_MAX_MS = 30_000L
+        // 用户主动断开的持久化标记：粘性重启时据此拒绝自连
+        private const val PREFS_NAME = "scholarvpn_vpn"
+        private const val KEY_USER_STOPPED = "user_stopped"
     }
 
     private var vpnInterface: ParcelFileDescriptor? = null
@@ -109,18 +112,37 @@ class ScholarVpnService : VpnService() {
         synchronized(physicalNetworks) { physicalNetworks.clear() }
     }
 
+    // stopSelf() 之后系统仍可能按 START_STICKY 语义重建服务（intent 为 null）。
+    // 原实现里 else 分支对任何非用户 action 都 startVpn()，且末尾永远返回 START_STICKY，
+    // 结果就是"用户手动断开后，服务被系统拉起又自己连上"。这里用持久化标记挡住。
+    private fun isUserStopped(): Boolean =
+        getSharedPreferences(PREFS_NAME, MODE_PRIVATE).getBoolean(KEY_USER_STOPPED, false)
+
+    private fun setUserStopped(value: Boolean) {
+        getSharedPreferences(PREFS_NAME, MODE_PRIVATE).edit()
+            .putBoolean(KEY_USER_STOPPED, value).apply()
+    }
+
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
             ACTION_DISCONNECT -> {
                 Log.i(TAG, "onStartCommand: 断开（用户点击/通知按钮）")
+                setUserStopped(true)
                 stopVpn()
                 return START_NOT_STICKY
             }
             ACTION_CONNECT -> {
                 Log.i(TAG, "onStartCommand: 连接（用户点击）")
+                setUserStopped(false)
                 startVpn("连接中…")
+                return START_STICKY
             }
             VpnService.SERVICE_INTERFACE -> {
+                if (isUserStopped()) {
+                    Log.i(TAG, "onStartCommand: 用户已主动断开，忽略系统拉起")
+                    stopSelf()
+                    return START_NOT_STICKY
+                }
                 if (isAlwaysOnVpn()) {
                     Log.i(TAG, "onStartCommand: 系统「始终开启的 VPN」拉起，自动重连")
                     startVpn("系统常驻 VPN（始终开启的 VPN）自动连接中…")
@@ -128,13 +150,19 @@ class ScholarVpnService : VpnService() {
                     Log.i(TAG, "onStartCommand: 系统拉起（非用户点击），自动连接")
                     startVpn("连接中…")
                 }
+                return START_STICKY
             }
             else -> {
+                if (isUserStopped()) {
+                    Log.i(TAG, "onStartCommand: 用户已主动断开，跳过粘性重启（action=${intent?.action}）")
+                    stopSelf()
+                    return START_NOT_STICKY
+                }
                 Log.i(TAG, "onStartCommand: 非用户 action=${intent?.action}（如 START_STICKY 重启），自动连接")
                 startVpn("连接中…")
+                return START_STICKY
             }
         }
-        return START_STICKY
     }
 
     private fun isAlwaysOnVpn(): Boolean = try {

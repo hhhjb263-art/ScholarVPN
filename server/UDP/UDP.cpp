@@ -1212,6 +1212,19 @@ void UDP::handle_identity(Session& s, const std::vector<uint8_t>& inner)
         }
         return;
     }
+    // 拒绝日志统一带上时间与对端标识：原来这几条既没时间也没来源，出问题无法定位到设备
+    auto log_ts = []() {
+        char buf[32]{};
+        time_t t = ::time(nullptr);
+        struct tm tmv{};
+        ::localtime_r(&t, &tmv);
+        ::strftime(buf, sizeof(buf), "%m-%d %H:%M:%S", &tmv);
+        return std::string(buf);
+    };
+    auto deny_peer = [&]() -> const char* {
+        return s.peer_key.empty() ? "-" : s.peer_key.c_str();
+    };
+
     auto deny = [&](uint8_t reason) {
         std::vector<uint8_t> r{ reason };
         std::vector<uint8_t> sendbuf;
@@ -1275,7 +1288,7 @@ void UDP::handle_identity(Session& s, const std::vector<uint8_t>& inner)
     }
     EVP_PKEY_free(cli_key);
     if (!sig_ok) {
-        fprintf(stderr, "[UDP][AUTH] 客户端身份签名校验失败，拒绝\n");
+        fprintf(stderr, "[UDP][AUTH] %s 客户端身份签名校验失败，拒绝 peer=%s id=%s\n", log_ts().c_str(), deny_peer(), client_id.c_str());
         deny(0);
         return;
     }
@@ -1288,17 +1301,17 @@ void UDP::handle_identity(Session& s, const std::vector<uint8_t>& inner)
         // flags=1 注册：消耗一次性令牌并把客户端公钥写入登记表
         if (flags == 1) {
             if (token.empty()) {
-                fprintf(stderr, "[UDP][AUTH] 注册模式缺少 register_token\n");
+                fprintf(stderr, "[UDP][AUTH] %s 注册模式缺少 register_token peer=%s\n", log_ts().c_str(), deny_peer());
                 deny(1);
                 return;
             }
             if (!file_remove_line(tokens_path, token)) {
-                fprintf(stderr, "[UDP][AUTH] 注册令牌无效或已使用\n");
+                fprintf(stderr, "[UDP][AUTH] %s 注册令牌无效或已使用 peer=%s id=%s\n", log_ts().c_str(), deny_peer(), client_id.c_str());
                 deny(1);
                 return;
             }
             if (!file_append_line(clients_path, cli_pub_hex)) {
-                fprintf(stderr, "[UDP][AUTH] 写入已注册客户端失败\n");
+                fprintf(stderr, "[UDP][AUTH] %s 写入已注册客户端失败 peer=%s id=%s\n", log_ts().c_str(), deny_peer(), client_id.c_str());
                 deny(1);
                 return;
             }
@@ -1306,7 +1319,7 @@ void UDP::handle_identity(Session& s, const std::vector<uint8_t>& inner)
         } else {
             // flags=0 登录：只校验公钥是否已在登记表中
             if (!file_contains_line(clients_path, cli_pub_hex)) {
-                fprintf(stderr, "[UDP][AUTH] 未注册的客户端身份，拒绝登录\n");
+                fprintf(stderr, "[UDP][AUTH] %s 未注册的客户端身份，拒绝登录 peer=%s id=%s\n", log_ts().c_str(), deny_peer(), client_id.c_str());
                 deny(0);
                 return;
             }
@@ -1315,7 +1328,7 @@ void UDP::handle_identity(Session& s, const std::vector<uint8_t>& inner)
     }
 
     if (m_svc && m_svc->machine_blocked(client_id)) {
-        fprintf(stderr, "[SVC] 机器黑名单拒绝接入 %s\n", client_id.c_str());
+        fprintf(stderr, "[SVC] %s 机器黑名单拒绝接入 %s peer=%s\n", log_ts().c_str(), client_id.c_str(), deny_peer());
         deny(2);
         return;
     }
@@ -1335,7 +1348,7 @@ void UDP::handle_identity(Session& s, const std::vector<uint8_t>& inner)
             else if (t.status != "trial" && t.status != "approved")
                 why = "服务状态异常";
             if (!why.empty()) {
-                fprintf(stderr, "[SVC] 拒绝接入 %s: %s\n", client_id.c_str(), why.c_str());
+                fprintf(stderr, "[SVC] %s 拒绝接入 %s: %s peer=%s\n", log_ts().c_str(), client_id.c_str(), why.c_str(), deny_peer());
                 deny(2);
                 return;
             }

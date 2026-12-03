@@ -396,7 +396,7 @@ QtWidgetsClass::QtWidgetsClass(QWidget* parent)
 	m_homeIp->setStyleSheet("background:transparent; font-family:Consolas,'Courier New',monospace; font-size:10pt; color:#6b7280;");
 
 	m_homeVip = new QLabel(m_homeCard);
-	m_homeVip->setGeometry(268, 48, 140, 18);
+	m_homeVip->setGeometry(270, 55, 140, 18);
 	m_homeVip->hide();
 	m_homeVip->setText("内网IP: --");
 	m_homeVip->setStyleSheet("background:transparent; font-family:Consolas,'Courier New',monospace; font-size:10pt; color:#6b7280;");
@@ -423,7 +423,7 @@ QtWidgetsClass::QtWidgetsClass(QWidget* parent)
 	m_homeBtn->setFixedSize(196, 196);
 	m_homeBtn->setText(QStringLiteral("连接"));
 	m_homeEditBtn = new QPushButton("管理", m_homeCard);
-	m_homeEditBtn->setGeometry(272, 28, 44, 24);
+	m_homeEditBtn->setGeometry(265, 28, 55, 24);
 	m_homeEditBtn->setCursor(Qt::PointingHandCursor);
 	m_homeEditBtn->setStyleSheet(R"(
 	QPushButton{

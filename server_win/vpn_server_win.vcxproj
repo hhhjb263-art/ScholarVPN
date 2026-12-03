@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>17.0</VCProjectVersion>
+    <ProjectGuid>{8F3C2A41-5D6E-4B79-9C10-2A7E5B4D8C31}</ProjectGuid>
+    <RootNamespace>svpnserver</RootNamespace>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+    <!-- Qt 路径：与你机器不一致时改这一行，或在 VS 里覆盖 QtDir 属性 -->
+    <QtDir Condition="'$(QtDir)' == ''">D:\Qt\6.9.1\msvc2022_64</QtDir>
+  </PropertyGroup>
+
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+
+  <PropertyGroup Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <PlatformToolset>v143</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)'=='Debug'" Label="Configuration">
+    <UseDebugLibraries>true</UseDebugLibraries>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)'=='Release'" Label="Configuration">
+    <UseDebugLibraries>false</UseDebugLibraries>
+  </PropertyGroup>
+
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+
+  <PropertyGroup>
+    <OutDir>$(SolutionDir)bin\$(Configuration)\</OutDir>
+    <IntDir>$(SolutionDir)obj\$(Configuration)\</IntDir>
+    <TargetName>ScholarVPN_Server</TargetName>
+  </PropertyGroup>
+
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <WarningLevel>Level3</WarningLevel>
+      <SDLCheck>true</SDLCheck>
+      <!-- Qt 6 要求 /permissive-；ConformanceMode=true 会自动带上 -->
+      <ConformanceMode>true</ConformanceMode>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <AdditionalOptions>/utf-8 /Zc:__cplusplus %(AdditionalOptions)</AdditionalOptions>
+      <PreprocessorDefinitions>WIN32;_WINDOWS;NOMINMAX;WIN32_LEAN_AND_MEAN;_CRT_SECURE_NO_WARNINGS;WIN32_WINNT=0x0A00;QT_WIDGETS_LIB;QT_GUI_LIB;QT_CORE_LIB;QT_NO_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>$(ProjectDir)src;$(ProjectDir)..\server\Crypt;$(ProjectDir)..\third_party\openssl\include;$(ProjectDir)..\third_party\wintun-0.14.1\wintun\include;$(QtDir)\include;$(QtDir)\include\QtCore;$(QtDir)\include\QtGui;$(QtDir)\include\QtWidgets;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <!-- 统一用 /MD：Qt 的发布版库是 /MD 编译的，混用 /MDd 会在 free 处崩 -->
+      <RuntimeLibrary>MultiThreadedDLL</RuntimeLibrary>
+    </ClCompile>
+    <Link>
+      <!-- 用 main() 而不是 WinMain()：不弹控制台，也不需要 qtmain -->
+      <SubSystem>Windows</SubSystem>
+      <EntryPointSymbol>mainCRTStartup</EntryPointSymbol>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <AdditionalLibraryDirectories>$(QtDir)\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>Qt6Widgets.lib;Qt6Gui.lib;Qt6Core.lib;Ws2_32.lib;Mswsock.lib;Iphlpapi.lib;Crypt32.lib;Userenv.lib;Shell32.lib;Ole32.lib;Advapi32.lib;$(ProjectDir)..\third_party\openssl\lib\libcrypto.lib;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+
+  <ItemDefinitionGroup Condition="'$(Configuration)'=='Debug'">
+    <ClCompile>
+      <Optimization>Disabled</Optimization>
+      <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+  </ItemDefinitionGroup>
+
+  <ItemDefinitionGroup Condition="'$(Configuration)'=='Release'">
+    <ClCompile>
+      <Optimization>MaxSpeed</Optimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <PreprocessorDefinitions>NDEBUG;QT_NO_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <Link>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <OptimizeReferences>true</OptimizeReferences>
+    </Link>
+  </ItemDefinitionGroup>
+
+  <!-- 构建后自动把运行期依赖拷到输出目录，双击 exe 即可运行 -->
+  <ItemDefinitionGroup>
+    <PostBuildEvent>
+      <Command>copy /Y "$(ProjectDir)..\third_party\wintun-0.14.1\wintun\bin\amd64\wintun.dll" "$(OutDir)" &gt;nul
+copy /Y "$(ProjectDir)..\third_party\openssl\bin\libcrypto-3-x64.dll" "$(OutDir)" &gt;nul
+copy /Y "$(ProjectDir)src\ui\style.qss" "$(OutDir)" &gt;nul
+"$(QtDir)\bin\windeployqt.exe" --release --no-translations --no-system-d3d-compiler --no-opengl-sw "$(TargetPath)"</Command>
+      <Message>部署 wintun / OpenSSL / Qt 运行库</Message>
+    </PostBuildEvent>
+  </ItemDefinitionGroup>
+
+  <ItemGroup>
+    <ClCompile Include="src\main.cpp" />
+    <ClCompile Include="src\core\Log.cpp" />
+    <ClCompile Include="src\net\IocpEngine.cpp" />
+    <ClCompile Include="src\session\Session.cpp" />
+    <ClCompile Include="src\session\SessionTable.cpp" />
+    <ClCompile Include="src\auth\Frame.cpp" />
+    <ClCompile Include="src\auth\AuthService.cpp" />
+    <ClCompile Include="src\auth\TokenStore.cpp" />
+    <ClCompile Include="src\platform\NetConfig.cpp" />
+    <ClCompile Include="src\net\UdpTransport.cpp" />
+    <ClCompile Include="src\net\TcpTransport.cpp" />
+    <ClCompile Include="src\platform\WintunDevice.cpp" />
+    <ClCompile Include="src\core\ServerApp.cpp" />
+    <ClCompile Include="src\ui\ServerWindow.cpp" />
+    <ClCompile Include="src\ui\moc_ServerWindow.cpp" />
+    <ClCompile Include="..\server\Crypt\crypt.cpp" />
+    <!-- OpenSSL 在 Windows 上用 FILE* 系 BIO 时必须链接 applink，且必须按 C 编译。
+         少了它，第一次生成密钥就会报 "no OPENSSL_Applink" 并崩溃。 -->
+    <ClCompile Include="..\third_party\openssl\include\openssl\applink.c">
+      <CompileAs>CompileAsC</CompileAs>
+    </ClCompile>
+  </ItemGroup>
+
+  <ItemGroup>
+    <ClInclude Include="src\core\Protocol.h" />
+    <ClInclude Include="src\core\Log.h" />
+    <ClInclude Include="src\net\IoContext.h" />
+    <ClInclude Include="src\net\IocpEngine.h" />
+    <ClInclude Include="src\session\Session.h" />
+    <ClInclude Include="src\session\SessionTable.h" />
+    <ClInclude Include="src\auth\Frame.h" />
+    <ClInclude Include="src\net\Transport.h" />
+    <ClInclude Include="src\auth\AuthService.h" />
+    <ClInclude Include="src\auth\TokenStore.h" />
+    <ClInclude Include="src\platform\NetConfig.h" />
+    <ClInclude Include="src\net\UdpTransport.h" />
+    <ClInclude Include="src\net\TcpTransport.h" />
+    <ClInclude Include="src\platform\WintunDevice.h" />
+    <ClInclude Include="src\core\ServerApp.h" />
+  </ItemGroup>
+
+  <!-- 改了带 Q_OBJECT 的头文件就自动重新 moc，不用手工跑 -->
+  <ItemGroup>
+    <CustomBuild Include="src\ui\ServerWindow.h">
+      <Message>moc %(Filename).h</Message>
+      <Command>"$(QtDir)\bin\moc.exe" "%(FullPath)" -o "$(ProjectDir)src\ui\moc_%(Filename).cpp"</Command>
+      <Outputs>$(ProjectDir)src\ui\moc_%(Filename).cpp</Outputs>
+      <AdditionalInputs>$(QtDir)\bin\moc.exe</AdditionalInputs>
+    </CustomBuild>
+  </ItemGroup>
+
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+</Project>

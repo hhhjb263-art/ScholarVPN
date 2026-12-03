@@ -16,7 +16,11 @@
 #include <stdexcept>
 #include <string>
 #include <sys/stat.h>
+#if defined(_WIN32)
+#include <io.h>
+#else
 #include <unistd.h>
+#endif
 #include <utility>
 #include <vector>
 
@@ -43,6 +47,12 @@ using MdCtxPtr = std::unique_ptr<EVP_MD_CTX, decltype(&EVP_MD_CTX_free)>;
 void fix_key_file_owner(const std::string& private_pem_path,
                         const std::string& public_pem_path)
 {
+#if defined(_WIN32)
+    // Windows 没有 uid/gid/chmod 语义：私钥保护靠文件 ACL（部署脚本用 icacls 收紧），
+    // 这里只保证文件可读写，避免生成密钥后自己打不开。
+    ::_chmod(private_pem_path.c_str(), _S_IREAD | _S_IWRITE);
+    ::_chmod(public_pem_path.c_str(), _S_IREAD | _S_IWRITE);
+#else
     if (::geteuid() == 0) {
         const std::string::size_type slash = private_pem_path.find_last_of('/');
         const std::string dir =
@@ -55,6 +65,7 @@ void fix_key_file_owner(const std::string& private_pem_path,
     }
     ::chmod(private_pem_path.c_str(), 0600);
     ::chmod(public_pem_path.c_str(), 0644);
+#endif
 }
 
 std::string collect_openssl_errors()

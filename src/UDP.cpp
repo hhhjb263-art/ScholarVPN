@@ -181,6 +181,17 @@ bool UDP::init()
 
 void UDP::stop()
 {
+	// 必须在关闭 socket 之前发送断开通知：之后句柄失效，sendto 会静默失败，
+	// 服务端只能等心跳超时才回收会话，期间 VIP 与每 IP 名额都仍被占用。
+	if (m_handshaked.load() && m_enc_ready.load() && m_sock != SOCK_INVALID) {
+		std::vector<uint8_t> sendbuf;
+		if (send_packet(static_cast<uint8_t>(disconnect), nullptr, 0, sendbuf)) {
+			LOG_INFO("[UDP] 已发送断开通知（服务端将立即释放会话）");
+		} else {
+			LOG_WARN("[UDP] 断开通知发送失败，服务端将等待心跳超时");
+		}
+	}
+
 	m_running = false;
 	m_sendqueue.shutdown();
 	m_recvqueue.shutdown();

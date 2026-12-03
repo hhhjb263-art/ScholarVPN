@@ -472,3 +472,9 @@ tools/broker/
 
 # MSVC 预处理输出（*.i 体积数 MB，非源码）
 *.i
+
+# 设计与审计文档不入库（仅保留各目录 README）
+/docs/
+/server_win/docs/
+*.zip
+AI_HANDOFF.md

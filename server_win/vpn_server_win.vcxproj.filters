@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="src">
+      <UniqueIdentifier>{11111111-1111-1111-1111-111111111111}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\core">
+      <UniqueIdentifier>{44444444-4444-4444-4444-444444444444}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\net">
+      <UniqueIdentifier>{22222222-2222-2222-2222-222222222222}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\session">
+      <UniqueIdentifier>{77777777-7777-7777-7777-777777777777}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\auth">
+      <UniqueIdentifier>{33333333-3333-3333-3333-333333333333}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\platform">
+      <UniqueIdentifier>{88888888-8888-8888-8888-888888888888}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ui">
+      <UniqueIdentifier>{66666666-6666-6666-6666-666666666666}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="shared">
+      <UniqueIdentifier>{55555555-5555-5555-5555-555555555555}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+
+  <ItemGroup>
+    <ClCompile Include="src\main.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\Log.cpp"><Filter>src\core</Filter></ClCompile>
+    <ClCompile Include="src\core\ServerApp.cpp"><Filter>src\core</Filter></ClCompile>
+    <ClCompile Include="src\net\IocpEngine.cpp"><Filter>src\net</Filter></ClCompile>
+    <ClCompile Include="src\net\UdpTransport.cpp"><Filter>src\net</Filter></ClCompile>
+    <ClCompile Include="src\net\TcpTransport.cpp"><Filter>src\net</Filter></ClCompile>
+    <ClCompile Include="src\session\Session.cpp"><Filter>src\session</Filter></ClCompile>
+    <ClCompile Include="src\session\SessionTable.cpp"><Filter>src\session</Filter></ClCompile>
+    <ClCompile Include="src\auth\Frame.cpp"><Filter>src\auth</Filter></ClCompile>
+    <ClCompile Include="src\auth\AuthService.cpp"><Filter>src\auth</Filter></ClCompile>
+    <ClCompile Include="src\auth\TokenStore.cpp"><Filter>src\auth</Filter></ClCompile>
+    <ClCompile Include="src\platform\WintunDevice.cpp"><Filter>src\platform</Filter></ClCompile>
+    <ClCompile Include="src\platform\NetConfig.cpp"><Filter>src\platform</Filter></ClCompile>
+    <ClCompile Include="src\ui\ServerWindow.cpp"><Filter>src\ui</Filter></ClCompile>
+    <ClCompile Include="src\ui\moc_ServerWindow.cpp"><Filter>src\ui</Filter></ClCompile>
+    <ClCompile Include="..\server\Crypt\crypt.cpp"><Filter>shared</Filter></ClCompile>
+    <ClCompile Include="..\third_party\openssl\include\openssl\applink.c">
+      <Filter>shared</Filter>
+      <CompileAs>CompileAsC</CompileAs>
+    </ClCompile>
+  </ItemGroup>
+
+  <ItemGroup>
+    <ClInclude Include="src\core\Protocol.h"><Filter>src\core</Filter></ClInclude>
+    <ClInclude Include="src\core\Log.h"><Filter>src\core</Filter></ClInclude>
+    <ClInclude Include="src\core\ServerApp.h"><Filter>src\core</Filter></ClInclude>
+    <ClInclude Include="src\net\IoContext.h"><Filter>src\net</Filter></ClInclude>
+    <ClInclude Include="src\net\IocpEngine.h"><Filter>src\net</Filter></ClInclude>
+    <ClInclude Include="src\net\Transport.h"><Filter>src\net</Filter></ClInclude>
+    <ClInclude Include="src\net\UdpTransport.h"><Filter>src\net</Filter></ClInclude>
+    <ClInclude Include="src\net\TcpTransport.h"><Filter>src\net</Filter></ClInclude>
+    <ClInclude Include="src\session\Session.h"><Filter>src\session</Filter></ClInclude>
+    <ClInclude Include="src\session\SessionTable.h"><Filter>src\session</Filter></ClInclude>
+    <ClInclude Include="src\auth\Frame.h"><Filter>src\auth</Filter></ClInclude>
+    <ClInclude Include="src\auth\AuthService.h"><Filter>src\auth</Filter></ClInclude>
+    <ClInclude Include="src\auth\TokenStore.h"><Filter>src\auth</Filter></ClInclude>
+    <ClInclude Include="src\platform\WintunDevice.h"><Filter>src\platform</Filter></ClInclude>
+    <ClInclude Include="src\platform\NetConfig.h"><Filter>src\platform</Filter></ClInclude>
+  </ItemGroup>
+
+  <ItemGroup>
+    <CustomBuild Include="src\ui\ServerWindow.h">
+      <Filter>src\ui</Filter>
+    </CustomBuild>
+    <None Include="src\ui\style.qss"><Filter>src\ui</Filter></None>
+  </ItemGroup>
+</Project>

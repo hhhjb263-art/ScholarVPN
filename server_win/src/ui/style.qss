@@ -1,0 +1,83 @@
+/* ScholarVPN 服务端样式：与客户端 style.qss 同一套配色，额外补 GroupBox / 列表 / 下拉 / 数字框 */
+QWidget {
+    color: #2d3436;
+    font-family: "Microsoft YaHei", "Segoe UI", sans-serif;
+    font-size: 13px;
+    background-color: #f4f6fb;
+}
+
+QLabel { background: transparent; }
+
+QGroupBox {
+    background: #ffffff;
+    border: 1px solid #e6e9f1;
+    border-radius: 10px;
+    margin-top: 14px;
+    padding: 14px 12px 10px 12px;
+    font-weight: 500;
+}
+QGroupBox::title {
+    subcontrol-origin: margin;
+    subcontrol-position: top left;
+    left: 12px;
+    padding: 0 6px;
+    color: #34495e;
+    background: #ffffff;
+}
+
+QPushButton {
+    background: #f1f3f7;
+    border: 1px solid #e1e5ee;
+    border-radius: 8px;
+    padding: 5px 14px;
+    color: #2d3436;
+}
+QPushButton:hover   { background: #e8ebf2; }
+QPushButton:pressed { background: #dde1ea; }
+QPushButton:disabled { color: #a9b0bd; background: #f6f7fa; }
+QPushButton:default { background: #3b82f6; border-color: #3b82f6; color: #ffffff; }
+QPushButton:default:hover { background: #2f74e0; }
+
+QLineEdit, QSpinBox, QComboBox {
+    background: #ffffff;
+    border: 1px solid #e1e5ee;
+    border-radius: 8px;
+    padding: 5px 8px;
+    selection-background-color: #3b82f6;
+}
+QLineEdit:focus, QSpinBox:focus, QComboBox:focus { border: 1px solid #3b82f6; }
+QLineEdit:disabled, QSpinBox:disabled, QComboBox:disabled {
+    color: #a9b0bd;
+    background: #f7f8fb;
+}
+
+QPlainTextEdit {
+    background: #ffffff;
+    border: 1px solid #e1e5ee;
+    border-radius: 8px;
+    padding: 4px;
+}
+
+QListWidget {
+    background: #ffffff;
+    border: 1px solid #e1e5ee;
+    border-radius: 8px;
+    padding: 4px;
+}
+QListWidget::item { padding: 3px 4px; border-radius: 4px; }
+QListWidget::item:selected { background: #e3edfd; color: #1a4f9c; }
+
+QScrollBar:vertical {
+    width: 8px;
+    background: transparent;
+    margin: 2px;
+}
+QScrollBar::handle:vertical {
+    background: #c9cedb;
+    min-height: 24px;
+    border-radius: 4px;
+}
+QScrollBar::handle:vertical:hover { background: #aab1c2; }
+QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical { height: 0; }
+
+QStatusBar { background: #f4f6fb; color: #5f6b7a; }
